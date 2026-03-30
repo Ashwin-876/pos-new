@@ -1,0 +1,248 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Clear Customer Cache - Expronix POS</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+        
+        .container {
+            background: white;
+            border-radius: 20px;
+            padding: 40px;
+            max-width: 500px;
+            width: 100%;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+        }
+        
+        h1 {
+            color: #333;
+            margin-bottom: 10px;
+            font-size: 28px;
+        }
+        
+        p {
+            color: #666;
+            margin-bottom: 30px;
+            line-height: 1.6;
+        }
+        
+        .button-group {
+            display: flex;
+            gap: 15px;
+            flex-direction: column;
+        }
+        
+        button {
+            padding: 15px 30px;
+            border: none;
+            border-radius: 10px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        
+        .btn-primary {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+        
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px rgba(102, 126, 234, 0.4);
+        }
+        
+        .btn-secondary {
+            background: #f0f0f0;
+            color: #333;
+        }
+        
+        .btn-secondary:hover {
+            background: #e0e0e0;
+        }
+        
+        .status {
+            margin-top: 20px;
+            padding: 15px;
+            border-radius: 10px;
+            display: none;
+        }
+        
+        .status.success {
+            background: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+        }
+        
+        .status.info {
+            background: #d1ecf1;
+            color: #0c5460;
+            border: 1px solid #bee5eb;
+        }
+        
+        .cache-info {
+            background: #f8f9fa;
+            padding: 20px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+        }
+        
+        .cache-info h3 {
+            color: #333;
+            margin-bottom: 10px;
+            font-size: 16px;
+        }
+        
+        .cache-item {
+            display: flex;
+            justify-content: space-between;
+            padding: 8px 0;
+            border-bottom: 1px solid #e0e0e0;
+        }
+        
+        .cache-item:last-child {
+            border-bottom: none;
+        }
+        
+        .cache-key {
+            color: #666;
+            font-size: 14px;
+        }
+        
+        .cache-value {
+            color: #667eea;
+            font-weight: 600;
+            font-size: 14px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🔧 Clear Customer Cache</h1>
+        <p>This tool will clear the customer data cache and reload the latest customer information from the database.</p>
+        
+        <div class="cache-info" id="cacheInfo">
+            <h3>Current Cache Status:</h3>
+            <div id="cacheDetails"></div>
+        </div>
+        
+        <div class="button-group">
+            <button class="btn-primary" onclick="clearCustomerCache()">
+                Clear Customer Cache Only
+            </button>
+            <button class="btn-secondary" onclick="clearAllCache()">
+                Clear All Application Cache
+            </button>
+            <button class="btn-secondary" onclick="window.location.href='http://localhost:5173'">
+                Go to Application
+            </button>
+        </div>
+        
+        <div class="status" id="status"></div>
+    </div>
+    
+    <script>
+        function updateCacheInfo() {
+            const cacheDetails = document.getElementById('cacheDetails');
+            const customerCache = localStorage.getItem('expronix_customers_v2');
+            const productCache = localStorage.getItem('expronix_products_v2');
+            const sessionCache = localStorage.getItem('expronix_active_session');
+            
+            let html = '';
+            
+            if (customerCache) {
+                const customers = JSON.parse(customerCache);
+                html += `
+                    <div class="cache-item">
+                        <span class="cache-key">Customers:</span>
+                        <span class="cache-value">${customers.length} records</span>
+                    </div>
+                `;
+            } else {
+                html += `
+                    <div class="cache-item">
+                        <span class="cache-key">Customers:</span>
+                        <span class="cache-value">No cache</span>
+                    </div>
+                `;
+            }
+            
+            if (productCache) {
+                const products = JSON.parse(productCache);
+                html += `
+                    <div class="cache-item">
+                        <span class="cache-key">Products:</span>
+                        <span class="cache-value">${products.length} records</span>
+                    </div>
+                `;
+            }
+            
+            if (sessionCache) {
+                html += `
+                    <div class="cache-item">
+                        <span class="cache-key">Active Session:</span>
+                        <span class="cache-value">Yes</span>
+                    </div>
+                `;
+            }
+            
+            cacheDetails.innerHTML = html || '<div class="cache-item"><span class="cache-key">No cache found</span></div>';
+        }
+        
+        function showStatus(message, type = 'success') {
+            const status = document.getElementById('status');
+            status.textContent = message;
+            status.className = `status ${type}`;
+            status.style.display = 'block';
+            
+            setTimeout(() => {
+                status.style.display = 'none';
+            }, 5000);
+        }
+        
+        function clearCustomerCache() {
+            localStorage.removeItem('expronix_customers_v2');
+            updateCacheInfo();
+            showStatus('✅ Customer cache cleared successfully! The app will now load fresh customer data.', 'success');
+        }
+        
+        function clearAllCache() {
+            const keysToKeep = ['expronix_user', 'expronix_active_session'];
+            const allKeys = Object.keys(localStorage);
+            
+            allKeys.forEach(key => {
+                if (key.startsWith('expronix_') && !keysToKeep.includes(key)) {
+                    localStorage.removeItem(key);
+                }
+            });
+            
+            updateCacheInfo();
+            showStatus('✅ All application cache cleared (except user login and active session)!', 'success');
+        }
+        
+        // Update cache info on load
+        updateCacheInfo();
+        
+        // Show info message
+        setTimeout(() => {
+            showStatus('ℹ️ Cache information loaded. Click a button above to clear cache.', 'info');
+        }, 500);
+    </script>
+</body>
+</html>

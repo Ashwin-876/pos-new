@@ -1,0 +1,99 @@
+@import "tailwindcss";
+
+@theme {
+  --color-primary: #10B981;
+  --color-primary-light: #D1FAE5;
+  --color-primary-dark: #059669;
+
+  --color-secondary: #64748B;
+  --color-success: #10B981;
+  --color-warning: #F59E0B;
+  --color-danger: #EF4444;
+
+  --color-background: #FFFFFF;
+  --color-surface: #F8FAFC;
+  --color-border: #E2E8F0;
+
+  --font-sans: 'Inter', system-ui, sans-serif;
+
+  --shadow-soft: 0 4px 6px -1px rgba(0, 0, 0, 0.05), 0 2px 4px -2px rgba(0, 0, 0, 0.05);
+  --shadow-card: 0 0 0 1px rgba(0, 0, 0, 0.03), 0 2px 8px rgba(0, 0, 0, 0.04);
+}
+
+@layer base {
+  body {
+    @apply bg-white text-slate-800 antialiased font-sans;
+  }
+}
+
+@media print {
+  @page {
+    margin: 0;
+    size: auto;
+  }
+
+  /* Hide everything except the printable container */
+  body * {
+    visibility: hidden;
+  }
+
+  #printable-bill,
+  #printable-bill *,
+  .printable-area,
+  .printable-area * {
+    visibility: visible !important;
+  }
+
+  #printable-bill,
+  .printable-area {
+    position: absolute !important;
+    left: 0 !important;
+    top: 0 !important;
+    width: 100% !important;
+    height: auto !important;
+    display: block !important;
+    background: white !important;
+  }
+
+  /* Prevent blank pages by forcing parent containers to show */
+  html,
+  body,
+  #root,
+  .app-container {
+    height: auto !important;
+    overflow: visible !important;
+    background: white !important;
+  }
+
+  /* Explicitly hide common UI buttons/nav */
+  .no-print,
+  button,
+  header,
+  nav,
+  aside {
+    display: none !important;
+  }
+}
+
+/* Custom Base Styles for premium feel */
+.glass-effect {
+  @apply backdrop-blur-md bg-white/80 border border-white/20;
+}
+
+.input-field {
+  @apply w-full px-4 py-2 rounded-lg border border-slate-200 focus:border-primary focus:ring-2 focus:ring-primary/20 outline-none transition-all duration-200 text-sm;
+}
+
+.card-hover {
+  @apply transition-all duration-300 hover:translate-y-[-2px] hover:shadow-lg;
+}
+
+/* Scrollbar Hide Utility */
+.scrollbar-hide::-webkit-scrollbar {
+  display: none;
+}
+
+.scrollbar-hide {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
